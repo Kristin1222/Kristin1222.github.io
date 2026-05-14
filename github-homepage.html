@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Profile</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f6f8fa;
+    --text: #24292f;
+    --text-secondary: #57606a;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --accent-hover: #0550ae;
+    --card-bg: #ffffff;
+    --header-bg: #f6f8fa;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --hover-bg: #f3f4f6;
+    --tag-bg: #ddf4ff;
+    --tag-text: #0969da;
+    --grid-dot: #ebedf0;
+    --clock-bg: #0d1117;
+    --clock-text: #58a6ff;
+    --toggle-icon: "🌙";
+    --toggle-bg: #d0d7de;
+    --toggle-dot: #ffffff;
+  }
+
+  .dark {
+    --bg: #0d1117;
+    --bg-secondary: #161b22;
+    --text: #c9d1d9;
+    --text-secondary: #8b949e;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent-hover: #79c0ff;
+    --card-bg: #161b22;
+    --header-bg: #161b22;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --hover-bg: #1c2128;
+    --tag-bg: #13233a;
+    --tag-text: #58a6ff;
+    --grid-dot: #21262d;
+    --clock-bg: #0d1117;
+    --clock-text: #58a6ff;
+    --toggle-icon: "☀️";
+    --toggle-bg: #30363d;
+    --toggle-dot: #58a6ff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.4s, color 0.4s;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  .top-nav {
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, border-color 0.4s;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .nav-search {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    width: 260px;
+    transition: border-color 0.3s;
+  }
+
+  .nav-search:focus { outline: none; border-color: var(--accent); }
+
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+  .nav-link {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+
+  .nav-link:hover { color: var(--text-secondary); }
+
+  .theme-toggle {
+    background: var(--toggle-bg);
+    border: none;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.4s;
+  }
+
+  .theme-toggle::after {
+    content: var(--toggle-icon);
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--toggle-dot);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: transform 0.4s, background 0.4s;
+  }
+
+  .dark .theme-toggle::after { transform: translateX(24px); }
+
+  .tab-bar {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    position: sticky;
+    top: 57px;
+    z-index: 9;
+    transition: background 0.4s;
+  }
+
+  .tab-item {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.3s, border-color 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-item:hover { color: var(--text); }
+  .tab-item.active {
+    color: var(--text);
+    border-bottom-color: #f78166;
+    font-weight: 600;
+  }
+  .tab-item .count {
+    background: var(--border);
+    border-radius: 10px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .main-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 296px 1fr;
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .sidebar { position: sticky; top: 130px; align-self: start; }
+
+  .avatar-section { text-align: center; margin-bottom: 20px; }
+
+  .avatar {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 4px solid var(--border);
+    background: linear-gradient(135deg, #f78166, #0969da, #8250df);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    color: #fff;
+    margin: 0 auto 16px;
+    transition: border-color 0.4s;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .profile-name { font-size: 24px; font-weight: 600; margin-bottom: 2px; }
+  .profile-login { font-size: 18px; font-weight: 300; color: var(--text-secondary); margin-bottom: 12px; }
+  .profile-bio { font-size: 15px; color: var(--text); margin-bottom: 16px; line-height: 1.6; }
+
+  .btn-follow {
+    display: block;
+    width: 100%;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-bottom: 16px;
+  }
+
+  .btn-follow:hover { background: var(--hover-bg); }
+
+  .profile-stats {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .profile-stats strong { color: var(--text); }
+
+  .profile-location,
+  .profile-website,
+  .profile-social {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .profile-location::before { content: "📍"; }
+  .profile-website a { color: var(--text-secondary); text-decoration: none; }
+  .profile-website a:hover { color: var(--accent); }
+  .profile-social::before { content: "🐦"; }
+
+  hr.sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; transition: border-color 0.4s; }
+
+  .section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+
+  .achievement-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+  .achievement-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: transform 0.2s, border-color 0.4s;
+    cursor: pointer;
+  }
+
+  .achievement-badge:hover { transform: scale(1.1); }
+
+  .main-content { min-width: 0; }
+
+  /* ===== Digital Clock ===== */
+  .clock-card {
+    background: var(--clock-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    transition: border-color 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .clock-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(88,166,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .clock-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #8b949e;
+    margin-bottom: 8px;
+  }
+
+  .clock-display {
+    font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--clock-text);
+    letter-spacing: 3px;
+    position: relative;
+    text-shadow: 0 0 20px rgba(88,166,255,0.3);
+  }
+
+  .clock-date {
+    font-size: 15px;
+    color: #8b949e;
+    margin-top: 4px;
+    font-family: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+  }
+
+  .clock-seconds {
+    display: inline-block;
+    width: 60px;
+    font-size: 24px;
+    color: #8b949e;
+    vertical-align: super;
+    padding-top: 8px;
+  }
+
+  /* ===== Pinned Repos ===== */
+  .repo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  .repo-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    transition: border-color 0.4s, background 0.4s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+
+  .repo-card:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--accent);
+  }
+
+  .repo-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
+  .repo-card p { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+
+  .repo-meta { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--text-secondary); }
+
+  .repo-lang-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  .repo-lang-dot.js { background: #f1e05a; }
+  .repo-lang-dot.py { background: #3572A5; }
+  .repo-lang-dot.html { background: #e34c26; }
+  .repo-lang-dot.css { background: #563d7c; }
+
+  /* ===== Contribution Graph ===== */
+  .contrib-section { margin-bottom: 24px; }
+
+  .contrib-section .section-title { display: flex; align-items: center; gap: 8px; }
+
+  .contrib-grid { display: flex; gap: 3px; overflow-x: auto; padding: 8px 0; }
+
+  .contrib-week { display: flex; flex-direction: column; gap: 3px; }
+
+  .contrib-day {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--grid-dot);
+    transition: background 0.4s;
+  }
+
+  .contrib-day.l1 { background: #9be9a8; }
+  .contrib-day.l2 { background: #40c463; }
+  .contrib-day.l3 { background: #30a14e; }
+  .contrib-day.l4 { background: #216e39; }
+
+  .dark .contrib-day.l1 { background: #0e4429; }
+  .dark .contrib-day.l2 { background: #006d32; }
+  .dark .contrib-day.l3 { background: #26a641; }
+  .dark .contrib-day.l4 { background: #39d353; }
+
+  /* ===== Activity List ===== */
+  .activity-list { list-style: none; }
+
+  .activity-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: border-color 0.4s;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-time { color: var(--text-secondary); font-size: 12px; white-space: nowrap; min-width: 55px; }
+  .activity-icon { font-size: 16px; min-width: 20px; }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 32px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+    transition: border-color 0.4s;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .main-container { grid-template-columns: 1fr; }
+    .sidebar { position: static; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .avatar { width: 100px; height: 100px; font-size: 36px; }
+    .repo-grid { grid-template-columns: 1fr; }
+    .clock-display { font-size: 36px; }
+    .nav-search { display: none; }
+  }
+
+  @media (max-width: 500px) {
+    .clock-display { font-size: 28px; }
+    .main-container { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-left">
+    <div class="nav-logo">🐙</div>
+    <input class="nav-search" type="text" placeholder="Search or jump to…">
+    <a class="nav-link" href="#">Pull requests</a>
+    <a class="nav-link" href="#">Issues</a>
+    <a class="nav-link" href="#">Marketplace</a>
+    <a class="nav-link" href="#">Explore</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" title="切换夜间模式"></button>
+    <span style="width:20px;height:20px;border-radius:50%;background:var(--border);display:inline-block;"></span>
+  </div>
+</nav>
+
+<div class="tab-bar">
+  <div class="tab-item active">📖 Overview</div>
+  <div class="tab-item">📁 Repositories <span class="count">24</span></div>
+  <div class="tab-item">📋 Projects</div>
+  <div class="tab-item">📦 Packages</div>
+  <div class="tab-item">⭐ Stars <span class="count">128</span></div>
+</div>
+
+<main class="main-container">
+
+  <aside class="sidebar">
+    <div class="avatar-section">
+      <div class="avatar" id="avatarEmoji" title="Click to change avatar!">👤</div>
+      <div class="profile-name">GitHub User</div>
+      <div class="profile-login">username</div>
+      <div class="profile-bio">🚀 Full Stack Developer | Open Source Enthusiast<br>Building things that matter. Love Python, JavaScript, and creative coding.</div>
+      <button class="btn-follow">Follow</button>
+      <div class="profile-stats">
+        👥 <strong>128</strong> followers &nbsp;·&nbsp; <strong>64</strong> following
+      </div>
+      <div class="profile-location">Shanghai, China</div>
+      <div class="profile-website">🔗 <a href="#">https://portfolio.example.com</a></div>
+      <div class="profile-social">@github_user</div>
+    </div>
+
+    <hr class="sidebar-divider">
+
+    <div class="section-title">🏆 Achievements</div>
+    <div class="achievement-list">
+      <div class="achievement-badge" title="Pull Shark">🦈</div>
+      <div class="achievement-badge" title="Starstruck">⭐</div>
+      <div class="achievement-badge" title="Quickdraw">⚡</div>
+      <div class="achievement-badge" title="Galaxy Brain">🧠</div>
+      <div class="achievement-badge" title="YOLO">🚀</div>
+      <div class="achievement-badge" title="Arctic Code Vault">❄️</div>
+    </div>
+
+    <div class="section-title">📊 Organizations</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="width:36px;height:36px;border-radius:6px;background:var(--bg-secondary);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;">🏢</div>
+      <div style="width:36px;height:36px;border-radius:6px;background:var(--bg-secondary);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;">💼</div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+
+    <div class="clock-card">
+      <div class="clock-label">🕐 Current Time</div>
+      <div class="clock-display" id="clockDisplay">00:00<span class="clock-seconds" id="clockSeconds">:00</span></div>
+      <div class="clock-date" id="clockDate">2024-01-01 Monday</div>
+    </div>
+
+    <div class="section-title">📌 Pinned</div>
+    <div class="repo-grid">
+      <div class="repo-card">
+        <h3>📘 awesome-project</h3>
+        <p>A collection of awesome things — curated list of tools, libraries, and resources for developers.</p>
+        <div class="repo-meta">
+          <span><span class="repo-lang-dot js"></span> JavaScript</span>
+          <span>⭐ 256</span>
+          <span>🍴 48</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <h3>🐍 python-utils</h3>
+        <p>Handy Python utilities for everyday development tasks. CLI tools, data processing, automation.</p>
+        <div class="repo-meta">
+          <span><span class="repo-lang-dot py"></span> Python</span>
+          <span>⭐ 189</span>
+          <span>🍴 32</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <h3>🎨 personal-website</h3>
+        <p>My personal portfolio & blog built with modern web technologies.</p>
+        <div class="repo-meta">
+          <span><span class="repo-lang-dot html"></span> HTML</span>
+          <span>⭐ 94</span>
+          <span>🍴 12</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <h3>🎯 dotfiles</h3>
+        <p>My development environment configuration files — shell, editor, terminal setup.</p>
+        <div class="repo-meta">
+          <span><span class="repo-lang-dot css"></span> Shell</span>
+          <span>⭐ 67</span>
+          <span>🍴 8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="contrib-section">
+      <div class="section-title">📅 265 contributions in the last year</div>
+      <div class="contrib-grid" id="contribGrid"></div>
+    </div>
+
+    <div class="section-title">📝 Recent Activity</div>
+    <ul class="activity-list">
+      <li class="activity-item">
+        <span class="activity-time">2h ago</span>
+        <span class="activity-icon">⬆️</span>
+        <span>Pushed to <strong>main</strong> at <strong>username/awesome-project</strong> — "Add new feature: real-time dashboard"</span>
+      </li>
+      <li class="activity-item">
+        <span class="activity-time">5h ago</span>
+        <span class="activity-icon">🌟</span>
+        <span>Starred <strong>tensorflow/tensorflow</strong></span>
+      </li>
+      <li class="activity-item">
+        <span class="activity-time">8h ago</span>
+        <span class="activity-icon">🍴</span>
+        <span>Forked <strong>facebook/react</strong> to <strong>username/react</strong></span>
+      </li>
+      <li class="activity-item">
+        <span class="activity-time">Yesterday</span>
+        <span class="activity-icon">📝</span>
+        <span>Created issue <strong>#42</strong> in <strong>username/python-utils</strong> — "Add CLI argument parsing support"</span>
+      </li>
+      <li class="activity-item">
+        <span class="activity-time">2 days ago</span>
+        <span class="activity-icon">✅</span>
+        <span>Merged PR <strong>#18</strong> in <strong>username/personal-website</strong> — "Dark mode improvements"</span>
+      </li>
+    </ul>
+
+  </div>
+</main>
+
+<div class="footer">
+  © 2024 GitHub, Inc. &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; Security &nbsp;·&nbsp; Status &nbsp;·&nbsp; Docs &nbsp;·&nbsp; Contact
+</div>
+
+<script>
+  // ========== Real-time Digital Clock ==========
+  function updateClock() {
+    var now = new Date();
+    var h = String(now.getHours()).padStart(2, '0');
+    var m = String(now.getMinutes()).padStart(2, '0');
+    var s = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clockDisplay').innerHTML =
+      h + ':' + m + '<span class="clock-seconds" id="clockSeconds">:' + s + '</span>';
+
+    var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var dateStr = now.getFullYear() + '-' +
+      String(now.getMonth()+1).padStart(2,'0') + '-' +
+      String(now.getDate()).padStart(2,'0') + ' ' + days[now.getDay()];
+    document.getElementById('clockDate').textContent = dateStr;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ========== Theme Toggle ==========
+  var themeToggle = document.getElementById('themeToggle');
+  var body = document.body;
+  if (localStorage.getItem('github-profile-theme') === 'dark') body.classList.add('dark');
+  themeToggle.addEventListener('click', function() {
+    body.classList.toggle('dark');
+    localStorage.setItem('github-profile-theme', body.classList.contains('dark') ? 'dark' : 'light');
+  });
+
+  // ========== Contribution Graph ==========
+  (function() {
+    var grid = document.getElementById('contribGrid');
+    var levels = [0,0,1,2,3,4];
+    var html = '';
+    for (var w = 0; w < 53; w++) {
+      html += '<div class="contrib-week">';
+      for (var d = 0; d < 7; d++) {
+        var lv = levels[Math.floor(Math.random() * levels.length)];
+        html += '<div class="contrib-day' + (lv > 0 ? ' l' + lv : '') + '"></div>';
+      }
+      html += '</div>';
+    }
+    grid.innerHTML = html;
+  })();
+
+  // ========== Avatar Click ==========
+  (function() {
+    var avatar = document.getElementById('avatarEmoji');
+    var emojis = ['👤','🐱','🦊','🐼','🦄','🐙','👾','🤖'];
+    var last = '👤';
+    avatar.addEventListener('click', function() {
+      var next;
+      do { next = emojis[Math.floor(Math.random() * emojis.length)]; }
+      while (next === last && emojis.length > 1);
+      last = next;
+      avatar.textContent = next;
+    });
+  })();
+
+  // ========== Tab Switching ==========
+  document.querySelectorAll('.tab-item').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
